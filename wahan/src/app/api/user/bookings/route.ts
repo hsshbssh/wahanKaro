@@ -22,7 +22,8 @@ export const GET = async (req: NextRequest) => {
         const bookings = await Booking.find({
             user: session.user.id
         })
-            .populate("user vehicle driver")
+            .populate("user driver")
+            .populate({ path: "vehicle", model: Vehicle })
             .sort({ createdAt: -1 });
 
         if (bookings.length === 0) {

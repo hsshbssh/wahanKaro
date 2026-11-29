@@ -33,6 +33,17 @@ const CompletedScreen = ({ booking, role }: { booking: any; role: string }) => {
       className="h-screen w-full bg-zinc-950 flex flex-col overflow-y-auto"
     >
       <div className="flex-1 flex flex-col items-center justify-center px-6 py-12">
+        {role === "user" && (
+          <motion.div
+            initial={{ opacity: 0,y:-16 }}
+            animate={{ opacity: 1,y:0 }}
+            transition={{ duration: 0.5 }}
+            className="absolute inset-0 flex items-center justify-center z-50 h-[300px] lg:h-[400px] w-[400px] lg:w-[600px] bg-black rounded-2xl px-10 py-5"
+          >
+            <p className="text-white font-bold text-2xl">Satisfied with the journey?</p>
+
+          </motion.div>
+        )}
         <motion.div
           initial={{ scale: 0.5, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
@@ -104,8 +115,10 @@ const CompletedScreen = ({ booking, role }: { booking: any; role: string }) => {
           </div>
         )}
 
-        <button onClick={()=>router.push("/")}
-          className="w-full border border-zinc-700 text-zinc-400 py-2 rounded-2xl text-sm font-semibold hover:bg-zinc-900 transition-colors"> 
+        <button
+          onClick={() => router.push("/")}
+          className="w-full border border-zinc-700 text-zinc-400 py-2 rounded-2xl text-sm font-semibold hover:bg-zinc-900 transition-colors"
+        >
           Back to home
         </button>
       </div>

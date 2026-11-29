@@ -818,3 +818,12 @@ FIX-6 ek issue hai ki jaise hi mein login hota ho waise hi mein home page pe red
  wahan ko hum vercel pe deploy krenge 
  aur socketServer ko render pe krenge
  
+ pehele render pe start command mein likhdena node index.js
+
+ vercel pe env mein socket server url mein joh deploy hone ke baad render ka url milega usse daaldena
+
+ab vercel pe deploy hojaane ke baad bhi hamara google ka login aur signup kaam nahi krega uske liye google cloud console pe jaake api and services ke andr redirect url change krne honge
+
+ab joh vercel ka url hai woh hame render ke env ke andr bhi daalna padega
+
+
