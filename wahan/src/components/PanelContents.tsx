@@ -7,6 +7,7 @@ import {
   IndianRupee,
   MessageCircle,
   Phone,
+  Star,
   Truck,
   User,
 } from "lucide-react";
@@ -51,6 +52,15 @@ const PanelContents = ({ props }: any) => {
     onChatToggle,
     currentRole,
   } = props;
+
+  const contact =
+    currentRole === "user" ? activeBookings[0]?.driver : activeBookings[0]?.user;
+  const contactMobile =
+    currentRole === "user"
+      ? activeBookings[0]?.driverMobile
+      : activeBookings[0]?.userMobile;
+  const partnerRating =
+    currentRole === "user" ? activeBookings[0]?.driver?.averageRatings : null;
 
   const getVehicleIcon = (vehicleType?: string) => {
     switch (vehicleType?.toLowerCase()) {
@@ -126,13 +136,25 @@ const PanelContents = ({ props }: any) => {
             <div className="flex-1 min-w-0">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-white font-bold text-base truncate">
-                  {activeBookings.length>0 ?activeBookings[0].user.name || "customer":activeBookings.user.name || "Driver"}
+                  {contact?.name || (currentRole === "user" ? "Partner" : "Customer")}
                 </p>
-                <div className="flex items-center gap-1 bg-white/10 px-2 py-1 rounded-full flex-shrink-0">
-                  <IndianRupee size={10} className="bg-amber-400" />
-                  <span className="text-white text-xs font-semibold">
-                    {activeBookings[0].fare}
-                  </span>
+                <div className="flex items-center gap-2 flex-shrink-0">
+                  {currentRole === "user" && (
+                    <div className="w-10 h-10 rounded-full bg-white/10 flex flex-col items-center justify-center">
+                      <Star size={10} className="text-amber-400" />
+                      <span className="text-white text-xs font-semibold leading-tight">
+                        {typeof partnerRating === "number"
+                          ? partnerRating.toFixed(1)
+                          : "-"}
+                      </span>
+                    </div>
+                  )}
+                  <div className="flex items-center gap-1 bg-white/10 px-2 py-1 rounded-full">
+                    <IndianRupee size={10} className="bg-amber-400" />
+                    <span className="text-white text-xs font-semibold">
+                      {activeBookings[0].fare}
+                    </span>
+                  </div>
                 </div>
               </div>
               {activeBookings[0].paymentStatus && (
@@ -152,9 +174,9 @@ const PanelContents = ({ props }: any) => {
           </div>
           {isActive && (
             <div className="flex gap-2 mt-2">
-              {activeBookings[0].userMobile && (
+              {contactMobile && (
                 <a
-                  href={`tel:${activeBookings[0].userMobileNumber}`}
+                  href={`tel:${contactMobile}`}
                   className={`flex items-center justify-center gap-2 bg-zinc-100 hover:bg-zinc-200 active:scale-[0.97] transition-all text-zinc-900 py-3 rounded-xl text-sm font-semibold ${canChat ? "flex-1" : "w-full"}`}
                 >
                   <Phone size={15} />

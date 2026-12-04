@@ -1,6 +1,7 @@
 import authOptions from "@/lib/auth";
 import connectDb from "@/lib/db";
 import Booking from "@/model/booking.model";
+import Rating from "@/model/rating.model";
 import { getServerSession } from "next-auth";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -27,8 +28,20 @@ export const POST=async(req:NextRequest)=>{
             user:session.user.id
         }).populate("user driver vehicle")
 
+        const rating = booking
+            ? await Rating.findOne({
+                booking: booking._id,
+                user: session.user.id,
+            }).select("isRated")
+            : null
+
         return NextResponse.json(
-            {success:true,activeBookings:booking ? [booking] : []},
+            {
+                success:true,
+                activeBookings:booking
+                    ? [{...booking.toObject(),isRated:rating?.isRated ?? false}]
+                    : [],
+            },
             {status:200}
         )
     } catch (error) {

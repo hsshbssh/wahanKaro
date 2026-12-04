@@ -827,3 +827,16 @@ ab vercel pe deploy hojaane ke baad bhi hamara google ka login aur signup kaam n
 ab joh vercel ka url hai woh hame render ke env ke andr bhi daalna padega
 
 
+abhi mein khud se kuch features implement krrha hu 
+jaise rider rating page jaake dekh
+
+sabse pehle meine apne page ka ui banaliya
+uske baad ek fetch booking api banai ride rating ke andr jisse hum booking fetch krenge jiski rating krni hai
+
+ab ratings ko drivver ke andr hi mt bana dio balki uske liye alg se rating model bana kyunki ek driver ko multiple user rate krenge toh ek document pe bhot load aaajega
+
+aur saath mein partner moddel mein do fields add krenge totalRatings aur average Ratings
+
+uske baad ek api banai save booking rating krke jiske through ham apne rating model mein rating save krayenge
+
+meine save bookings mein ye kiya h ki meri booking find kro aur agr booking nahi hai toh error return krdo aur agr booking hai toh fir ratingRecord find kro aur agr woh pehle se rated hai toh error return kardo wrna nayi create krdo rating

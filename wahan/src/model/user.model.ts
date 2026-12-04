@@ -22,6 +22,8 @@ export interface Iuser {
   },
   socketId:string|null,
   isOnline:boolean,
+  totalRatings?:number | null,
+  averageRatings?:number | null
   createdAt: Date;
   updatedAt: Date;
 }
@@ -99,6 +101,14 @@ const userSchema = new mongoose.Schema<Iuser>(
       default:false,
       index:true//ab mongo db mein index ka matlab ye hai ki agr index false hai toh mongoDb ko data dhundne ke liye poori collection ko search karega but agr index true hai toh hum mongo db ko pehle hi bata rahe hai ki ye particular data iss index pe hai , toh mongoDb bina poori collection ko search kiye seedha ussi index pe phoch jaaega
       //ab index yaha pe kayi type ke hote hai mongo db mein jisme se ek hota hai 0th spacial jisme hum location se related cheeze krte hai aur hum isme apni location ko geoJSON format mein rkhte hai aur yehi format humne apne userModel mein location ke liye use kiya hai
+    },
+    totalRatings:{
+      type:Number,
+      default:0
+    },
+    averageRatings:{
+      type:Number,
+      default:0
     }
   },
   { timestamps: true },

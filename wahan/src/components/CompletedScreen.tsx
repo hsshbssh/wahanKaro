@@ -1,13 +1,40 @@
 "use client";
 
-import { Ibooking, paymentStatus } from "@/model/booking.model";
+import type { paymentStatus } from "@/model/booking.model";
 import { motion } from "framer-motion";
-import { CheckCircle2, IndianRupee, User } from "lucide-react";
+import { CheckCircle2, IndianRupee, User, X } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 
-const CompletedScreen = ({ booking, role }: { booking: any; role: string }) => {
+type CompletedBooking = {
+  _id: string;
+  fare: number;
+  paymentStatus: paymentStatus;
+  isRated?: boolean;
+  user?: unknown;
+};
+
+const getCustomerName = (user: unknown) => {
+  if (
+    typeof user === "object" &&
+    user !== null &&
+    "name" in user &&
+    typeof user.name === "string"
+  ) {
+    return user.name;
+  }
+  return "user";
+};
+
+const CompletedScreen = ({
+  booking,
+  role,
+}: {
+  booking: CompletedBooking;
+  role: "user" | "driver";
+}) => {
   const router = useRouter();
-  const PAYMENT_BADGE: Record<any, { label: string; cls: string }> = {
+  const PAYMENT_BADGE: Record<paymentStatus, { label: string; cls: string }> = {
     pending: {
       label: "Pending",
       cls: "bg-amber-100 text-amber-700",
@@ -25,6 +52,9 @@ const CompletedScreen = ({ booking, role }: { booking: any; role: string }) => {
       cls: "bg-red-100 text-red-700",
     },
   };
+
+  const [showRatingCard,setShowRatingCard]=useState(true)
+
   return (
     <motion.div
       initial={{ opacity: 0 }}
@@ -33,15 +63,30 @@ const CompletedScreen = ({ booking, role }: { booking: any; role: string }) => {
       className="h-screen w-full bg-zinc-950 flex flex-col overflow-y-auto"
     >
       <div className="flex-1 flex flex-col items-center justify-center px-6 py-12">
-        {role === "user" && (
+        {role === "user" && !booking.isRated && showRatingCard && (
           <motion.div
-            initial={{ opacity: 0,y:-16 }}
-            animate={{ opacity: 1,y:0 }}
+            initial={{ opacity: 0, y: -16 }}
+            animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
-            className="absolute inset-0 flex items-center justify-center z-50 h-[300px] lg:h-[400px] w-[400px] lg:w-[600px] bg-black rounded-2xl px-10 py-5"
+            className="absolute flex flex-col items-center justify-center z-50 h-[300px] lg:h-[300px] w-[400px] lg:w-[500px] bg-white rounded-2xl px-10 py-5"
           >
-            <p className="text-white font-bold text-2xl">Satisfied with the journey?</p>
+            <p className="font-bold text-2xl">
+              How was your journey?
+            </p>
 
+            <p className="text-zinc-500 text-sm mt-2.5">
+              Satisfied with your journey? Rate your rider now.
+            </p>
+
+            <button className="bg-green-400 px-3 py-1.5 rounded-2xl mt-6 text-lg font-semibold cursor-pointer hover:bg-green-500 tracking-wide"
+            onClick={()=>router.push(`/user/ride-rating/${booking._id}`)}>
+              Rate the Driver
+            </button>
+
+            <button className="absolute top-3 right-3 z-50 bg-red-500 hover:bg-red-600 p-2 rounded-full cursor-pointer"
+            onClick={()=>setShowRatingCard(false)}>
+              <X size={18} className="text-white" />
+            </button>
           </motion.div>
         )}
         <motion.div
@@ -97,7 +142,7 @@ const CompletedScreen = ({ booking, role }: { booking: any; role: string }) => {
           </div>
         </motion.div>
 
-        {booking?.user && (
+        {booking.user != null && (
           <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 flex items-center gap-3 mb-3">
             <div className="w-10 h-10 rounded-xl bg-zinc-800 flex items-center justify-center flex-shrink-0">
               <User size={20} className="text-zinc-400" />
@@ -109,7 +154,7 @@ const CompletedScreen = ({ booking, role }: { booking: any; role: string }) => {
               </p>
 
               <p className="text-white font-semibold text-sm">
-                {booking?.user?.name ?? "user"}
+                {getCustomerName(booking.user)}
               </p>
             </div>
           </div>
