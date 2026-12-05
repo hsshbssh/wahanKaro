@@ -42,6 +42,7 @@ const page = () => {
   const [pickUpLongitude, setPickUpLongitude] = useState<number>();
   const [pickUpLatitude, setPickUpLatitude] = useState<number>();
   const [pickUpCountry, setPickUpCountry] = useState("");
+  const [pickUpCountryCode, setPickUpCountryCode] = useState("");
   const [dropLongitude, setDropLongitude] = useState<number>();
   const [dropLatitude, setDropLatitude] = useState<number>();
   const [dropCountry, setDropCountry] = useState("");
@@ -108,7 +109,7 @@ const page = () => {
   const searchAddressLocation = async (
     query: string,
     setResults: (r: place[]) => void,
-    restrict?: string | null,
+    restrict?: { country?: string; countryCode?: string },
   ) => {
     try {
       if (!query || query.trim().length < 3) {
@@ -137,13 +138,25 @@ const page = () => {
 
       console.log(results);
 
-      if (restrict) {
-        results = results.filter((r) => r.country === restrict); //iska matlab hai drop location mein bas wahi suggestion dikhao joh ki pickup country ke jaise ho mtlb agr india hai pickup country mein toh drop mein suggestions bhi india ke hi aaye*
+      const countryCode = restrict?.countryCode?.trim().toUpperCase();
+      const country = restrict?.country?.trim().toLocaleLowerCase();
+
+      if (countryCode || country) {
+        results = results.filter((result) => {
+          const resultCountryCode = result.countryCode?.trim().toUpperCase();
+          if (countryCode && resultCountryCode) {
+            return resultCountryCode === countryCode;
+          }
+
+          const resultCountry = result.country?.trim().toLocaleLowerCase();
+          return Boolean(country && resultCountry && resultCountry === country);
+        });
       }
 
       setResults(results);
     } catch (error) {
-      console.log(error);
+      setResults([]);
+      console.error("Location suggestions failed:", error);
     }
   };
 
@@ -190,6 +203,7 @@ const page = () => {
               .join(", ");
 
             setPickUpCountry(p.country || "");
+            setPickUpCountryCode(p.country_code?.toUpperCase() || "");
             setPickupLocation(
               address || data.display_name || `${latitude}, ${longitude}`,
             );
@@ -464,6 +478,16 @@ const page = () => {
                   value={pickupLocation}
                   onChange={(e) => {
                     setPickupLocation(e.target.value);
+                    setPickUpLatitude(undefined);
+                    setPickUpLongitude(undefined);
+                    setPickUpCountry("");
+                    setPickUpCountryCode("");
+                    setDropLocation("");
+                    setDropLatitude(undefined);
+                    setDropLongitude(undefined);
+                    setDropCountry("");
+                    setPickUpSuggestion([]);
+                    setDropSuggestion([]);
 
                     searchAddressLocation(e.target.value, setPickUpSuggestion);
                   }}
@@ -504,6 +528,7 @@ const page = () => {
                       setPickUpLatitude(item.lat);
                       setPickUpLongitude(item.lng);
                       setPickUpCountry(item.country || "");
+                      setPickUpCountryCode(item.countryCode || "");
                       setPickUpSuggestion([]);
                     }}
                     className="px-4 py-3 cursor-pointer hover:bg-gray-100 border-b border-gray-100 last:border-b-0 transition"
@@ -550,7 +575,10 @@ const page = () => {
                     searchAddressLocation(
                       e.target.value,
                       setDropSuggestion,
-                      pickUpCountry,
+                      {
+                        country: pickUpCountry,
+                        countryCode: pickUpCountryCode,
+                      },
                     );
                   }}
                   placeholder={
