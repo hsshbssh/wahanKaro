@@ -840,3 +840,6 @@ aur saath mein partner moddel mein do fields add krenge totalRatings aur average
 uske baad ek api banai save booking rating krke jiske through ham apne rating model mein rating save krayenge
 
 meine save bookings mein ye kiya h ki meri booking find kro aur agr booking nahi hai toh error return krdo aur agr booking hai toh fir ratingRecord find kro aur agr woh pehle se rated hai toh error return kardo wrna nayi create krdo rating
+
+
+meine complete krdiya hai project finallllyyyyyyyyyyy
